@@ -1,11 +1,16 @@
 ﻿param(
     [string]$AppDir = '',
     [string]$WorkDir = '',
+    [string]$Locale = 'zh-TW',
     [switch]$NoPause
 )
 
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'Antigravity 简体中文界面 - 安装'
+if ($Locale -notmatch '^[A-Za-z0-9-]+$') {
+    Write-Host ("[失败] 无效的语言代码：{0}" -f $Locale) -ForegroundColor Red
+    exit 1
+}
+$Host.UI.RawUI.WindowTitle = ("Antigravity 中文界面 ({0}) - 安装" -f $Locale)
 
 . (Join-Path $PSScriptRoot 'common.ps1')
 
@@ -16,7 +21,7 @@ $WebUiOld     = Join-Path $WorkDir 'webui.old'
 
 Write-Host ''
 Write-Host '=========================================' -ForegroundColor Cyan
-Write-Host '  Antigravity 简体中文界面（安装）' -ForegroundColor Cyan
+Write-Host ("  Antigravity 中文界面（安装：{0}）" -f $Locale) -ForegroundColor Cyan
 Write-Host '  使用客户端自带的官方中文语言包' -ForegroundColor Cyan
 Write-Host '=========================================' -ForegroundColor Cyan
 Write-Host ''
@@ -156,9 +161,9 @@ Write-Host '· 从客户端中抽取官方界面资源 …'
 if (-not (Test-Path $WorkDir)) { New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null }
 $zipPath = Join-Path $WorkDir 'webui.zip'
 
-$i18nPos = Find-Marker -Path $LsBin -Marker 'i18n/zh-CN.json'
+$i18nPos = Find-Marker -Path $LsBin -Marker ("i18n/{0}.json" -f $Locale)
 if ($i18nPos -lt 0) {
-    Done $false '[失败] 这个版本没有自带简体中文语言包，无法汉化（没有改动任何文件）。'
+    Done $false ("[失败] 这个版本没有自带 {0} 语言包，无法切换语言（没有改动任何文件）。" -f $Locale)
 }
 
 $eocdMarker = 'PK' + [char]5 + [char]6
@@ -192,7 +197,7 @@ if (Test-Path $WebUiStaging) { Remove-Item $WebUiStaging -Recurse -Force }
 Expand-Archive -Path $zipPath -DestinationPath $WebUiStaging -Force
 Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
 
-foreach ($need in @('index.html', 'main.js', 'i18n\zh-CN.json')) {
+foreach ($need in @('index.html', 'main.js', ("i18n\{0}.json" -f $Locale))) {
     if (-not (Test-Path (Join-Path $WebUiStaging $need))) {
         Remove-Staging
         Done $false ("[失败] 抽取结果不完整（缺少 {0}），没有改动客户端。" -f $need)
@@ -336,7 +341,7 @@ function Expand-Asar {
 # 只给本机直接启动的 language_server 加参数。
 # WSL 和远程 SSH 主机上的 language_server 不加：这个路径在那边不存在。
 function Add-LsArgsPatch {
-    param([string]$DistDir, [string]$WebUiPath)
+    param([string]$DistDir, [string]$WebUiPath, [string]$Locale = 'zh-TW')
     $f = Join-Path $DistDir 'languageServer.js'
     if (-not (Test-Path $f)) { return 'notfound' }
     $t = [IO.File]::ReadAllText($f)
@@ -349,13 +354,14 @@ function Add-LsArgsPatch {
 
     $indent = $anchors[0].Groups[1].Value
     $jsPath = ($WebUiPath | ConvertTo-Json)   # 带引号并转义好的 JS 字符串
+    $jsLocale = ($Locale | ConvertTo-Json)
     $lines = @(
-        "/* $($PatchMarker): 由「Antigravity 简体中文界面」安装脚本插入，卸载时随 app 目录一起删除 */",
+        "/* $($PatchMarker): 由「Antigravity 中文界面」安装脚本插入，卸载时随 app 目录一起删除 */",
         'if (!wsl) {',
         '    try {',
         "        const zhWebUi = $jsPath;",
         "        if (require('fs').existsSync(require('path').join(zhWebUi, 'index.html'))) {",
-        "            args.push('--locale', 'zh-CN', '--web_bundle_path', zhWebUi);",
+        "            args.push('--locale', $jsLocale, '--web_bundle_path', zhWebUi);",
         '        }',
         '    }',
         '    catch (e) { /* 失败就保持原样 */ }',
@@ -380,7 +386,7 @@ try {
     Done $false ("[失败] 解包 app.asar 出错：{0}`n没有改动客户端。" -f $_.Exception.Message)
 }
 
-$r2 = Add-LsArgsPatch -DistDir (Join-Path $StagingDir 'dist') -WebUiPath $WebUiDir
+$r2 = Add-LsArgsPatch -DistDir (Join-Path $StagingDir 'dist') -WebUiPath $WebUiDir -Locale $Locale
 if ($r2 -ne 'patched') {
     Remove-Staging
     Done $false @'

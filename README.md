@@ -1,103 +1,107 @@
 # Antigravity-ZH
 
-把 Antigravity 桌面客户端（Windows）的界面切换成简体中文。
+將 Antigravity 桌面用戶端（Windows）的介面切換為繁體中文（預設 `zh-TW`，亦可透過參數指定簡體中文 `zh-CN` 或其他內建語言）。
 
-用的是客户端里**自带的官方中文语言包**，不是机翻词库，本仓库也不包含任何翻译文件。
+使用的是用戶端內**自帶的官方中文語言包**，並非機器翻譯詞庫，本儲存庫亦不包含任何翻譯檔案。
 
-> 非官方工具，与 Google 无关。它会修改客户端安装目录里的文件，不在官方支持范围内，请自行判断是否使用。
+> 本專案為非官方工具，與 Google 無關。它會修改用戶端安裝資料夾內的檔案，不在官方支援範圍內，請自行評估後再使用。
 
-> **Mac 用户**：本仓库只支持 Windows。macOS 可看社区独立实验项目 [jchen0102/Antigravity-Native-ZH](https://github.com/jchen0102/Antigravity-Native-ZH)（由 [@jchen0102](https://github.com/jchen0102) 维护，与本仓库无关；在 Apple Silicon 的 2.41.2 上测试可加载内置中文，少量文案如 Knowledge Work、Software Engineering、Remote 仍可能显示英文）。Windows 用户继续用本仓库即可。
+> **Mac 使用者**：本儲存庫僅支援 Windows。macOS 可參考社群獨立實驗專案 [jchen0102/Antigravity-Native-ZH](https://github.com/jchen0102/Antigravity-Native-ZH)（由 [@jchen0102](https://github.com/jchen0102) 維護，與本儲存庫無關；在 Apple Silicon 的 2.41.2 上測試可載入內建中文，少量文案如 Knowledge Work、Software Engineering、Remote 仍可能顯示英文）。Windows 使用者直接使用本儲存庫即可。
 
 ## 原理
 
-Antigravity 客户端其实已经打包了 16 种语言的界面文案（简体中文 6957 条，与英文一一对应），只是语言切换由一个服务端下发的实验开关 `enable-i18n` 控制，目前没有对用户开放，所以界面固定显示英文。
+Antigravity 用戶端其實已內建 16 種語言的介面文案（包含繁體中文 `zh-TW` 與簡體中文 `zh-CN`），只是語言切換由伺服器端下發的實驗性開關 `enable-i18n` 控制，目前尚未對一般使用者開放，因此介面固定顯示英文。
 
-语言包和整套界面资源都内嵌在 `resources\bin\language_server.exe` 里。这个程序本身支持两个启动参数：
+語言包與整套介面資源都內嵌於 `resources\bin\language_server.exe` 中。此程式本身支援兩個啟動參數：
 
-- `--locale`：指定界面语言
-- `--web_bundle_path`：改用指定目录里的界面资源，而不是内嵌的那份
+- `--locale`：指定介面語言（例如 `zh-TW`、`zh-CN`）
+- `--web_bundle_path`：改用指定資料夾內的介面資源，而非內嵌版本
 
-脚本做的事情就是：
+腳本執行的步驟如下：
 
-1. 从 `language_server.exe` 里把官方界面资源抽出来，放到 `%LOCALAPPDATA%\antigravity-zh\webui`
-2. 在抽出来的 `main.js` 里改一处，把语言包开关从"跟随实验"改成"开启"
-3. 让客户端启动 `language_server` 时带上 `--locale zh-CN` 和 `--web_bundle_path`
+1. 從 `language_server.exe` 擷取出官方介面資源，存放至 `%LOCALAPPDATA%\antigravity-zh\webui`
+2. 在擷取出的 `main.js` 中修改一處，將語言包開關從「跟隨實驗」改為「開啟」
+3. 讓用戶端啟動本機 `language_server` 時自動加上 `--locale zh-TW`（或指定語言）與 `--web_bundle_path`
 
-语言包文件本身不做任何修改。
+官方語言包檔案本身不做任何修改。
 
-## 使用
+## 使用方式
 
-1. 完全退出 Antigravity：关掉所有窗口，再到右下角托盘图标右键 → Quit
-2. 下载本仓库（Code → Download ZIP）并解压
-3. 双击 `一键安装中文.cmd`
-4. 重新打开 Antigravity
+1. 完全結束 Antigravity：關閉所有視窗，並在右下角系統列圖示上按右鍵 → Quit
+2. 下載本儲存庫（Code → Download ZIP）並解壓縮
+3. 雙擊 `一键安装中文.cmd`（預設安裝繁體中文 `zh-TW`）
+4. 重新開啟 Antigravity
 
-第一次运行可能会有 SmartScreen 提示，点"更多信息"→"仍要运行"。
+第一次執行時可能會出現 Windows SmartScreen 提示，請點選「其他資訊」→「仍要執行」。
 
-想换回英文，双击 `卸载-恢复英文.cmd`。
+若想還原為英文介面，雙擊 `卸载-恢复英文.cmd` 即可。
 
-## 适用范围
+## 適用範圍
 
-- Windows 10 / 11（64 位）
-- Antigravity 桌面客户端，不是浏览器网页版
-- 在 Antigravity 2.41.1 上测试
-- 不联网，不需要安装 Node.js 或 Python，只用系统自带的 PowerShell
+- Windows 10 / 11（64 位元）
+- Antigravity 桌面用戶端（不適用於瀏覽器網頁版）
+- 於 Antigravity 2.41.1 驗證通過
+- 全程離線執行，無須安裝 Node.js 或 Python，僅使用系統內建的 PowerShell
 
-脚本开始时会先做检查。如果当前版本没有中文语言包、不支持所需参数，或者代码结构对不上，会直接停下并提示，不改动客户端。
+腳本開始前會先進行檢查。若目前版本沒有對應語言包、不支援所需參數，或程式碼結構不符，將會直接停止並提示，不會更動用戶端檔案。
 
-## 改了哪些文件
+## 修改了哪些檔案
 
-| 位置 | 改动 |
+| 位置 | 變動內容 |
 | --- | --- |
-| `resources\app.asar` | 解包成 `resources\app` 目录，原文件改名为 `app.asar.orig-zh` 作为备份 |
-| `resources\app\dist\languageServer.js` | 插入一小段代码，给本机的 `language_server` 加上两个启动参数 |
-| `%LOCALAPPDATA%\antigravity-zh\webui` | 新建，存放抽出来的官方界面资源 |
+| `resources\app.asar` | 解包為 `resources\app` 資料夾，原檔更名為 `app.asar.orig-zh` 作為備份 |
+| `resources\app\dist\languageServer.js` | 插入一小段程式碼，為本機啟動的 `language_server` 加上兩個啟動參數 |
+| `%LOCALAPPDATA%\antigravity-zh\webui` | 新增資料夾，存放擷取出的官方介面資源 |
 
-不会改动的东西：
+不會更動的項目：
 
-- `Antigravity.exe` 和 `language_server.exe`（数字签名保持有效）
-- 对话记录、登录状态、项目配置
-- 注册表、启动项、计划任务
+- `Antigravity.exe` 與 `language_server.exe`（數位簽章保持有效）
+- 對話紀錄、登入狀態、專案設定
+- Windows 登錄檔、開機啟動項、工作排程
 
-卸载脚本会把以上改动全部还原。
+執行解除安裝腳本即可將上述變動完整還原。
 
-## 已知情况
+## 已知情況
 
-- **客户端更新后会变回英文**：重新双击 `一键安装中文.cmd` 即可，脚本会按新版本重新抽取语言包。
-- **WSL 和远程 SSH 窗口保持英文**：参数只加给本机的 `language_server`，因为界面资源目录在远端不存在。
-- **少量文案仍是英文**：官方语言包里约有 600 条与英文原文相同，新版本新增的文案也可能还没翻译。
-- **项目名、模型名、代码、终端输出不翻译。**
-- 如果装过别的汉化工具，建议先卸载再装本工具。
+- **用戶端更新後會變回英文**：重新雙擊 `一键安装中文.cmd` 即可，腳本會依據新版本重新擷取官方語言包。
+- **WSL 與遠端 SSH 視窗維持英文**：參數僅套用於本機的 `language_server`，因為介面資源資料夾在遠端主機上不存在。
+- **少量文案仍顯示英文**：官方語言包中有部分詞條與英文原文相同，新版本新增的文案也可能尚未完成翻譯。
+- **專案名稱、模型名稱、程式碼、終端機輸出不會翻譯。**
+- 若先前曾安裝過其他中文化工具，建議先解除安裝再使用本工具，以免互相衝突。
 
-## 安全设计
+## 安全性設計
 
-- 所有文件先在临时目录里生成并校验，最后一步才切换。中途失败会回到运行前的状态，客户端仍可正常启动。
-- 备份始终与当前客户端版本一致：更新后重装会刷新备份；卸载时如果发现客户端已更新，保留新版文件，不用旧备份覆盖。
-- 备份版本与客户端不一致时，安装会拒绝继续。
-- 脚本不联网，不下载任何东西，所有文件都来自你本机已安装的客户端。
+- 所有檔案皆先於暫存資料夾內產生並完成驗證，最後一步才進行切換。若中途失敗會回復至執行前的狀態，用戶端仍可正常啟動。
+- 備份始終與目前用戶端版本一致：更新後重新安裝會更新備份；解除安裝時若偵測到用戶端已更新，會保留新版檔案，不會以舊備份覆蓋。
+- 若備份版本與目前用戶端不一致，安裝程式會拒絕繼續執行。
+- 腳本全程不連網、不下載任何外部檔案，所有資源皆取自本機已安裝的用戶端。
 
-## 目录结构
+## 目錄結構
 
 ```
 一键安装中文.cmd
 卸载-恢复英文.cmd
 使用说明.txt
 tools\
-  common.ps1        安装和卸载共用的函数
-  install-zh.ps1    安装
-  uninstall-zh.ps1  卸载还原
+  common.ps1        安裝與解除安裝共用函式
+  install-zh.ps1    安裝腳本（預設 zh-TW）
+  uninstall-zh.ps1  解除安裝與還原腳本
 ```
 
-也可以直接在 PowerShell 里运行，支持指定安装目录：
+亦可直接於 PowerShell 中執行，支援自訂安裝路徑與切換其他內建語言（例如 `zh-TW`、`zh-CN`、`ja`、`ko` 等）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\install-zh.ps1 -AppDir "D:\Apps\Antigravity"
+# 指定安裝路徑（預設繁體中文 zh-TW）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-zh.ps1 -AppDir "D:\Apps\Antigravity"
+
+# 改為安裝簡體中文
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-zh.ps1 -Locale zh-CN
 ```
 
-## 致谢
+## 致謝
 
-思路和初版脚本来自网友分享，本仓库在其基础上做了改进：备份不再过期、安装失败可回退、不影响 WSL 和远程 SSH、退出检测覆盖托盘后台进程。
+構想與初版腳本源自網友分享，本儲存庫在此基礎上進行了改進：確保備份不過期、安裝失敗可自動回滾、不影響 WSL 與遠端 SSH、程序退出偵測涵蓋系統列背景程序，並支援繁體中文與自訂語言代碼。
 
-## 免责声明
+## 免責聲明
 
-本工具仅供个人学习和自用。Antigravity 是 Google 的产品和商标，界面文案的版权归 Google 所有。使用本工具造成的任何问题由使用者自行承担。
+本工具僅供個人學習與自用。Antigravity 為 Google 的產品與商標，介面文案之著作權歸 Google 所有。使用本工具所造成的任何問題概由使用者自行承擔。
