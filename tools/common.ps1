@@ -1,4 +1,4 @@
-﻿# 安装 / 卸载脚本共用的函数
+﻿# 安裝 / 解除安裝腳本共用的函式
 
 $PatchMarker = 'antigravity-zh-patch'
 
@@ -6,7 +6,7 @@ function Done($ok, $msg) {
     Write-Host ''
     if ($ok) { Write-Host $msg -ForegroundColor Green }
     else     { Write-Host $msg -ForegroundColor Red }
-    if (-not $NoPause) { Read-Host '按回车退出' | Out-Null }
+    if (-not $NoPause) { Read-Host '按 Enter 鍵結束' | Out-Null }
     exit ($(if ($ok) { 0 } else { 1 }))
 }
 
@@ -73,12 +73,12 @@ function Select-InstallDir {
     param([string[]]$Dirs)
     if ($Dirs.Count -eq 1) { return $Dirs[0] }
     Write-Host ''
-    Write-Host '找到多个安装：' -ForegroundColor Yellow
+    Write-Host '找到多個安裝位置：' -ForegroundColor Yellow
     for ($i = 0; $i -lt $Dirs.Count; $i++) { Write-Host ("  [{0}] {1}" -f ($i + 1), $Dirs[$i]) }
-    $pick = Read-Host ("请输入序号（1-{0}）" -f $Dirs.Count)
+    $pick = Read-Host ("請輸入編號（1-{0}）" -f $Dirs.Count)
     $n = 0
     if (-not [int]::TryParse($pick, [ref]$n) -or $n -lt 1 -or $n -gt $Dirs.Count) {
-        Done $false '[失败] 序号无效。'
+        Done $false '[失敗] 編號無效。'
     }
     return $Dirs[$n - 1]
 }
@@ -95,14 +95,14 @@ function Wait-AppExit {
     param([string]$AppDir, [int]$TimeoutSec = 90)
     if ((Get-AppProcesses $AppDir).Count -eq 0) { return $true }
     Write-Host ''
-    Write-Host '· 检测到 Antigravity 还在运行（包括托盘里的后台进程）。' -ForegroundColor Yellow
-    Write-Host '  请先完全退出：关闭所有窗口，并在右下角托盘图标上右键 → Quit。'
+    Write-Host '· 偵測到 Antigravity 仍在執行（包含系統列的背景程序）。' -ForegroundColor Yellow
+    Write-Host '  請先完全結束：關閉所有視窗，並在右下角系統列圖示上按右鍵 → Quit。'
     $waited = 0
     while ($waited -lt $TimeoutSec) {
         Start-Sleep -Seconds 3
         $waited += 3
         if ((Get-AppProcesses $AppDir).Count -eq 0) { return $true }
-        Write-Host ("  等待客户端退出 … {0}s" -f $waited) -ForegroundColor DarkGray
+        Write-Host ("  等待用戶端結束 … {0}s" -f $waited) -ForegroundColor DarkGray
     }
     return $false
 }
