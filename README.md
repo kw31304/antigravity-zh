@@ -100,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-zh.ps1 -Locale
 
 ## 致謝
 
-構想與初版腳本源自網友分享，本儲存庫在此基礎上進行了改進：確保備份不過期、安裝失敗可自動回滾、不影響 WSL 與遠端 SSH、程序退出偵測涵蓋系統列背景程序，並支援繁體中文與自訂語言代碼。
+本專案 Fork 自 [a3974892-cmd/Antigravity-ZH](https://github.com/a3974892-cmd/Antigravity-ZH)（原儲存庫基於網友分享的構想與初版腳本改進，確保備份不過期、安裝失敗可自動回滾、不影響 WSL 與遠端 SSH，以及程序退出偵測涵蓋系統列背景程序）。本儲存庫在其基礎上進一步加入繁體中文（`zh-TW`）預設支援、自訂語言代碼（`-Locale`）、Antigravity 2.42.0 相容性修正，並將文件與終端機介面全面改為台灣繁體中文。
 
 ## 免責聲明
 
